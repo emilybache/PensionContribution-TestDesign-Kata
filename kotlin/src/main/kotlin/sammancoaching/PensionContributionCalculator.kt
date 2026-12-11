@@ -22,10 +22,13 @@ class PensionContributionCalculator(private val databaseAccess: DatabaseAccess) 
             percentages: SalaryContributionPercentages
         ): BigDecimal {
             // BUG: Should throw an IllegalArgumentException if annualSalary is zero or below
+            if (annualSalary <= BigDecimal.ZERO) {
+                throw IllegalArgumentException("Salary must be positive.")
+            }
 
             var tenureBonus = percentages.lookupValue(SalaryContributionPercentages.NO_TENURE_PERCENTAGE)
             // BUG: Should be a long tenure bonus for 15 years or more
-            if (tenureYears >= 10) {
+            if (tenureYears >= 15) {
                 tenureBonus = percentages.lookupValue(SalaryContributionPercentages.LONG_TENURE_PERCENTAGE)
             } else if (tenureYears >= 5) {
                 tenureBonus = percentages.lookupValue(SalaryContributionPercentages.MEDIUM_TENURE_PERCENTAGE)
@@ -38,7 +41,7 @@ class PensionContributionCalculator(private val databaseAccess: DatabaseAccess) 
             // BUG: should divide by 100 (not 10) to get a percentage of annual salary
             return annualSalary
                 .multiply(BigDecimal.valueOf(totalContributionPercentage))
-                .divide(BigDecimal("10"), RoundingMode.HALF_UP)
+                .divide(BigDecimal("100"), RoundingMode.HALF_UP)
         }
     }
 }

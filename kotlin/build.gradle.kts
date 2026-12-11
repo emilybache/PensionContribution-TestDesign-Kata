@@ -17,6 +17,8 @@ dependencies {
 
 tasks.test {
     useJUnitPlatform()
+    // the starting test class is empty: don't fail the build because no tests were found
+    failOnNoDiscoveredTests = false
 }
 kotlin {
     jvmToolchain(21)
